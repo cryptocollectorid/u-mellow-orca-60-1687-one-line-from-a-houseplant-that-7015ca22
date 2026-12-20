@@ -30,17 +30,31 @@ import os
 LINE = "Three yellow leaves ago, I stopped believing 'I'll water you tonight' meant tonight."
 
 
+def write_line(path: str) -> None:
+    """Write the single houseplant line to ``path`` as UTF-8, newline-terminated.
+
+    Parent directories are created when possible so the judged
+    ``/output/entry.txt`` path works even on a fresh filesystem.
+    """
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+
+
 def main() -> None:
+    """Validate the line, then write it to the judged output path.
+
+    Falls back to a local ``./entry.txt`` only when ``/output`` is not
+    writable (local test runs); the judged path is always tried first.
+    """
     assert 1 <= len(LINE) <= 160
     assert "\n" not in LINE
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
+        write_line("/output/entry.txt")
     except (PermissionError, OSError):
-        # Local test fallback only; the judged path is /output/entry.txt.
-        with open("./entry.txt", "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
+        write_line("./entry.txt")
 
 
 if __name__ == "__main__":
